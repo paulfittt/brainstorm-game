@@ -1,123 +1,268 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Мозговой штурм</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 24px;
-  font-family: Arial, sans-serif;
-  background: #101b2b;
-  color: white;
-  text-align: center;
-}
-h1 { color: #55d5ff; }
-.card {
-  margin-top: 35px;
-  padding: 24px;
-  background: #1d3048;
-  border-radius: 20px;
-}
-button {
-  display: block;
-  width: 100%;
-  padding: 16px;
-  margin-top: 14px;
-  border: 0;
-  border-radius: 12px;
-  background: #29b9ed;
-  color: #102033;
-  font-size: 17px;
-  font-weight: bold;
-}
-button:active { opacity: .7; }
-#result { color: #62e6a5; }
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif;padding:20px;text-align:center}
+header{padding:20px 5px}
+h1{font-size:30px;color:#67a5ff;margin:8px}
+.sub{color:#aab8ca}
+.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:15px}
+.stat{background:#202e45;padding:12px 20px;border-radius:14px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px auto;max-width:520px}
+button{border:0;border-radius:14px;padding:15px;background:#326de0;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+.menu button{min-height:110px;font-size:18px;background:#1d304b;border:1px solid #395579}
+.menu button span{display:block;font-size:30px;margin-bottom:8px}
+.card{background:#1d3048;border:1px solid #344d6c;border-radius:20px;padding:22px;margin:20px auto;max-width:560px}
+h2{color:#8bbaff}
+.answer{display:block;width:100%;margin:10px 0;background:#2c4667;text-align:left}
+.answer:active{background:#5188d8}
+input{width:100%;padding:16px;border:1px solid #6681a5;border-radius:12px;background:#101827;color:white;font-size:18px;margin:12px 0}
+.secondary{background:#53657d;margin:6px}
+.green{background:#16885c}
+#feedback{font-size:18px;min-height:30px;margin:14px}
+.hidden{display:none}
+footer{color:#71849e;font-size:12px;margin:30px}
 </style>
 </head>
 <body>
-<h1>🧠 Мозговой штурм</h1>
-<p>Проверь свою сообразительность!</p>
 
-<div class="card">
-  <h2 id="question">Готов начать игру?</h2>
-  <div id="answers">
-    <button onclick="startGame()">НАЧАТЬ ИГРУ</button>
-  </div>
-  <h3 id="result"></h3>
-  <p>⭐ Очки: <span id="score">0</span></p>
+<header>
+<div style="font-size:48px">🧠</div>
+<h1>МОЗГОВОЙ ШТУРМ</h1>
+<div class="sub">Проверь свой ум. Реши все задачи. Стань чемпионом!</div>
+</header>
+
+<div class="stats">
+<div class="stat">⭐ Очки: <b id="score">0</b></div>
+<div class="stat">🏆 Уровень: <b id="level">1</b></div>
+<div class="stat">🔥 Серия: <b id="streak">0</b></div>
 </div>
 
-<script src="https://st.max.ru/js/max-web-app.js"></script>
-<script>
-if (window.WebApp) window.WebApp.ready();
+<main id="home">
+<h2>Выбери испытание</h2>
+<div class="menu">
+<button onclick="start('quiz')"><span>🎯</span>Викторины</button>
+<button onclick="start('riddle')"><span>🧩</span>Загадки</button>
+<button onclick="start('logic')"><span>💡</span>Логика</button>
+<button onclick="start('cross')"><span>📝</span>Словесные задачи</button>
+</div>
+<div class="card">
+<h2>🚀 Как играть?</h2>
+<p>Выбирай раздел, отвечай на вопросы и зарабатывай очки. Чем больше правильных ответов, тем выше уровень!</p>
+<p>За правильный ответ +10 очков.</p>
+</div>
+</main>
 
-const questions = [
-  {
-    q: "Что становится больше, если его перевернуть?",
-    a: ["Число 6", "Число 8", "Число 9"],
-    correct: 0
-  },
-  {
-    q: "Сколько месяцев имеют 28 дней?",
-    a: ["Один", "Два", "Все 12"],
-    correct: 2
-  },
-  {
-    q: "Что можно увидеть с закрытыми глазами?",
-    a: ["Сон", "Солнце", "Книгу"],
-    correct: 0
-  }
+<section id="game" class="hidden">
+<div class="card">
+<div id="category" class="sub"></div>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<div id="feedback"></div>
+<button id="next" class="green hidden" onclick="nextQuestion()">Следующее задание ➜</button>
+<button class="secondary" onclick="home()">В меню</button>
+</div>
+</section>
+
+<script>
+const quiz=[
+["Какая планета ближе всего к Солнцу?",["Венера","Меркурий","Марс","Земля"],1],
+["Сколько будет 12 × 8?",["86","96","108","88"],1],
+["Столица Франции?",["Рим","Берлин","Париж","Мадрид"],2],
+["Сколько дней в високосном году?",["364","365","366","367"],2],
+["Самый большой океан?",["Атлантический","Индийский","Тихий","Северный Ледовитый"],2],
+["Сколько сторон у шестиугольника?",["5","6","7","8"],1],
+["Какой газ нужен человеку для дыхания?",["Азот","Кислород","Гелий","Водород"],1],
+["Сколько минут в трёх часах?",["120","150","180","200"],2],
+["Столица Японии?",["Пекин","Токио","Сеул","Бангкок"],1],
+["Как называется замёрзшая вода?",["Пар","Лёд","Туман","Роса"],1],
+["Сколько будет 144 разделить на 12?",["10","11","12","14"],2],
+["Какое животное называют царём зверей?",["Тигр","Лев","Волк","Медведь"],1],
+["Сколько цветов в радуге?",["5","6","7","8"],2],
+["Какой материк самый большой?",["Африка","Европа","Азия","Австралия"],2],
+["Кто написал «Евгений Онегин»?",["Толстой","Пушкин","Чехов","Гоголь"],1],
+["Сколько будет 25 в квадрате?",["525","625","6250","225"],1],
+["Какой металл обозначается Au?",["Серебро","Золото","Железо","Медь"],1],
+["Как называется наука о звёздах?",["Биология","Астрономия","Геология","Химия"],1],
+["Сколько ног у паука?",["6","8","10","12"],1],
+["Столица Италии?",["Рим","Париж","Лиссабон","Афины"],0],
+["Какой орган качает кровь?",["Лёгкие","Печень","Сердце","Почки"],2],
+["Сколько будет 15% от 200?",["15","20","30","40"],2],
+["Какой язык используют в Бразилии?",["Испанский","Португальский","Французский","Английский"],1],
+["Самая высокая гора мира?",["Эльбрус","Эверест","Килиманджаро","Монблан"],1],
+["Сколько букв в русском алфавите?",["31","32","33","34"],2],
+["Какой прибор измеряет температуру?",["Барометр","Термометр","Компас","Линейка"],1],
+["Как называется спутник Земли?",["Марс","Луна","Солнце","Венера"],1],
+["Сколько будет 9 в кубе?",["81","729","243","512"],1],
+["Какой цвет получится из синего и жёлтого?",["Красный","Зелёный","Фиолетовый","Оранжевый"],1],
+["Кто создал таблицу химических элементов?",["Ньютон","Менделеев","Эйнштейн","Дарвин"],1],
+["Сколько секунд в одной минуте?",["30","60","90","100"],1],
+["Какой континент называют самым жарким?",["Европа","Антарктида","Африка","Азия"],2],
+["Какое число простое?",["9","15","17","21"],2],
+["Сколько будет 7 × 7?",["42","48","49","56"],2],
+["Как называется столица Германии?",["Берлин","Вена","Прага","Бонн"],0],
+["Какой газ растения поглощают из воздуха?",["Кислород","Углекислый газ","Гелий","Азот"],1],
+["Как называется детёныш лошади?",["Телёнок","Жеребёнок","Козлёнок","Щенок"],1],
+["Сколько граней у куба?",["4","6","8","12"],1],
+["Какой океан находится между Африкой и Австралией?",["Индийский","Тихий","Атлантический","Северный"],0],
+["Как называется самая маленькая единица информации?",["Байт","Бит","Килобайт","Мегабайт"],1]
 ];
 
-let current = 0;
-let score = 0;
+const riddles=[
+["Без окон, без дверей, полна горница людей.","Огурец"],
+["Зимой и летом одним цветом.","Ель"],
+["Чем больше из неё берёшь, тем больше она становится.","Яма"],
+["Два конца, два кольца, посередине гвоздик.","Ножницы"],
+["Не лает, не кусает, а в дом не пускает.","Замок"],
+["Висит груша — нельзя скушать.","Лампочка"],
+["Что можно увидеть с закрытыми глазами?","Сон"],
+["Всегда идёт, но с места не сходит.","Часы"],
+["У него есть шляпа, но нет головы.","Гриб"],
+["Четыре ноги, но не ходит.","Стол"],
+["Чем можно поделиться, но нельзя потерять?","Знания"],
+["Что становится мокрым, пока сушит?","Полотенце"],
+["Что принадлежит тебе, но другие используют чаще?","Имя"],
+["Без рук, без ног, а рисовать умеет.","Мороз"],
+["Что летит без крыльев и плачет без глаз?","Туча"],
+["Что имеет зубы, но не кусается?","Расчёска"],
+["Какой месяц короче всех?","Май"],
+["Что можно сломать, даже не прикасаясь?","Обещание"],
+["Что всегда перед тобой, но ты его не видишь?","Будущее"],
+["Чем заканчиваются день и ночь?","Буквой ь"]
+];
 
-function startGame() {
-  current = 0;
-  score = 0;
-  document.getElementById("score").textContent = score;
-  showQuestion();
+const logic=[
+["У Маши 3 яблока. Она отдала одно. Сколько осталось?",["1","2","3","0"],1],
+["Продолжи ряд: 2, 4, 8, 16, ...",["18","24","32","30"],2],
+["У стола 4 угла. Один отпилили. Сколько стало?",["3","4","5","6"],2],
+["Петух снёс яйцо на крыше. Куда оно упадёт?",["Влево","Вправо","Вниз","Петухи не несут яйца"],3],
+["Что тяжелее: килограмм железа или ваты?",["Железо","Вата","Одинаково","Зависит от размера"],2],
+["Продолжи ряд: 1, 3, 5, 7, ...",["8","9","10","11"],1],
+["У двух отцов и двух сыновей три яблока. Всем досталось по одному. Как?",["Один не ел","Их было трое","Яблок было больше","Невозможно"],1],
+["Сколько месяцев имеют 28 дней?",["1","2","6","12"],3],
+["Если вчера было воскресенье, какой день завтра?",["Понедельник","Вторник","Среда","Суббота"],1],
+["Продолжи: 5, 10, 20, 40, ...",["45","60","80","100"],2],
+["У квадратной комнаты четыре угла. В каждом углу кот. Сколько котов?",["2","4","8","16"],1],
+["Что можно держать в правой руке, но нельзя в левой?",["Левую руку","Правую руку","Карандаш","Мяч"],0],
+["Пять машин делают пять деталей за пять минут. За сколько 100 машин сделают 100 деталей?",["5 минут","20 минут","100 минут","1 минуту"],0],
+["Продолжи ряд: 100, 90, 80, 70, ...",["65","60","50","55"],1],
+["У отца три дочери. У каждой есть брат. Сколько детей?",["3","4","6","7"],1],
+["Что идёт вверх и вниз, но остаётся на месте?",["Лифт","Лестница","Дорога","Мяч"],1],
+["В комнате горели 5 свечей. Две погасли. Сколько осталось?",["2","3","5","0"],2],
+["Какое число пропущено: 3, 6, 9, __, 15?",["10","11","12","13"],2],
+["У фермера было 10 овец, все кроме 3 убежали. Сколько осталось?",["3","7","10","0"],0],
+["Что можно приготовить, но нельзя съесть?",["Суп","Уроки","Завтрак","Пирог"],1]
+];
+
+const cross=[
+["Большой водоём с солёной водой","ОКЕАН"],
+["Звезда, вокруг которой вращается Земля","СОЛНЦЕ"],
+["Противоположность слову «ночь»","ДЕНЬ"],
+["Дом для пчёл","УЛЕЙ"],
+["Замёрзшая вода","ЛЁД"],
+["Средство для измерения времени","ЧАСЫ"],
+["Человек, который лечит людей","ВРАЧ"],
+["Место, где хранят книги","БИБЛИОТЕКА"],
+["Плод яблони","ЯБЛОКО"],
+["Часть лица, которой слышат","УХО"],
+["Животное с длинной шеей","ЖИРАФ"],
+["Столица России","МОСКВА"],
+["Птица, которая не летает и живёт в Антарктиде","ПИНГВИН"],
+["Приспособление для открывания замка","КЛЮЧ"],
+["Семь дней","НЕДЕЛЯ"],
+["Домашнее животное, которое говорит «мяу»","КОШКА"],
+["Зелёный овощ с пупырышками","ОГУРЕЦ"],
+["Место, где учатся дети","ШКОЛА"],
+["Светит ночью на небе","ЛУНА"],
+["Транспорт на рельсах","ПОЕЗД"]
+];
+
+let score=0,streak=0,items=[],index=0,mode='';
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function start(type){
+ mode=type;
+ if(type==='quiz')items=shuffle(quiz).map(x=>({q:x[0],a:x[1],correct:x[2],kind:'choice'}));
+ if(type==='logic')items=shuffle(logic).map(x=>({q:x[0],a:x[1],correct:x[2],kind:'choice'}));
+ if(type==='riddle')items=shuffle(riddles).map(x=>({q:x[0],answer:x[1],kind:'text'}));
+ if(type==='cross')items=shuffle(cross).map(x=>({q:x[0],answer:x[1],kind:'text'}));
+ index=0;
+ $('home').classList.add('hidden');
+ $('game').classList.remove('hidden');
+ show();
 }
-
-function showQuestion() {
-  if (current >= questions.length) {
-    document.getElementById("question").textContent =
-      "🎉 Игра окончена!";
-    document.getElementById("answers").innerHTML =
-      '<button onclick="startGame()">ИГРАТЬ ЕЩЁ</button>';
-    document.getElementById("result").textContent =
-      "Твой результат: " + score + " из " + questions.length;
-    return;
-  }
-
-  const q = questions[current];
-  document.getElementById("question").textContent = q.q;
-  document.getElementById("result").textContent = "";
-
-  document.getElementById("answers").innerHTML =
-    q.a.map((answer, i) =>
-      `<button onclick="answer(${i})">${answer}</button>`
-    ).join("");
+function show(){
+ let item=items[index];
+ $('category').textContent=({quiz:'🎯 ВИКТОРИНА',logic:'💡 ЛОГИЧЕСКАЯ ЗАДАЧА',riddle:'🧩 ЗАГАДКА',cross:'📝 СЛОВЕСНАЯ ЗАДАЧА'})[mode]+' • '+(index+1)+' / '+items.length;
+ $('question').textContent=item.q;
+ $('answers').innerHTML='';
+ $('feedback').textContent='';
+ $('next').classList.add('hidden');
+ if(item.kind==='choice'){
+ item.a.forEach((v,i)=>{
+ let b=document.createElement('button');
+ b.className='answer';b.textContent=(i+1)+'. '+v;
+ b.onclick=()=>choose(i);
+ $('answers').appendChild(b);
+ });
+ }else{
+ let input=document.createElement('input');
+ input.placeholder='Напиши свой ответ...';
+ input.id='typed';
+ let b=document.createElement('button');
+ b.textContent='Проверить ответ';
+ b.onclick=checkText;
+ $('answers').append(input,b);
+ }
 }
-
-function answer(i) {
-  if (i === questions[current].correct) {
-    score++;
-    document.getElementById("result").textContent =
-      "✅ Правильно!";
-  } else {
-    document.getElementById("result").textContent =
-      "❌ Попробуй следующий вопрос!";
-  }
-
-  document.getElementById("score").textContent = score;
-  current++;
-
-  setTimeout(showQuestion, 900);
+function choose(n){
+ let item=items[index];
+ document.querySelectorAll('.answer').forEach((b,i)=>{
+ b.disabled=true;
+ if(i===item.correct)b.style.background='#16885c';
+ if(i===n&&n!==item.correct)b.style.background='#a53b4b';
+ });
+ if(n===item.correct)good();else{streak=0;$('feedback').textContent='❌ Правильный ответ: '+item.a[item.correct];}
+ update();$('next').classList.remove('hidden');
+}
+function checkText(){
+ let item=items[index];
+ let value=$('typed').value.trim().toLocaleUpperCase('ru').replace(/Ё/g,'Е').replace(/[.!?,]/g,'');
+ let answer=item.answer.toLocaleUpperCase('ru').replace(/Ё/g,'Е');
+ if(!value){$('feedback').textContent='Сначала напиши ответ!';return}
+ if(value===answer){good()}else{streak=0;$('feedback').textContent='❌ Правильный ответ: '+item.answer}
+ $('typed').disabled=true;
+ $('answers').querySelector('button').disabled=true;
+ update();$('next').classList.remove('hidden');
+}
+function good(){score+=10;streak++;$('feedback').textContent='🎉 Правильно! +10 очков';}
+function update(){
+ $('score').textContent=score;
+ $('level').textContent=Math.floor(score/100)+1;
+ $('streak').textContent=streak;
+}
+function nextQuestion(){
+ index++;
+ if(index>=items.length){
+ $('question').textContent='🏆 Раздел пройден!';
+ $('category').textContent='ТВОЙ РЕЗУЛЬТАТ';
+ $('answers').innerHTML='<h2>Ты заработал '+score+' очков!</h2><p>Продолжай тренировать мозг!</p>';
+ $('feedback').textContent='🔥 Твоя серия: '+streak;
+ $('next').classList.add('hidden');
+ return;
+ }
+ show();
+}
+function home(){
+ $('game').classList.add('hidden');
+ $('home').classList.remove('hidden');
 }
 </script>
+<footer>МОЗГОВОЙ ШТУРМ • Тренируй ум каждый день 🧠</footer>
 </body>
 </html>
